@@ -3,7 +3,7 @@
 Each stage ends with something we can test on the real robot before moving on. Stages 1 and 2 can run side by side.
 
 ## Stage 1: Dev environment
-Docker image with ROS 2 Jazzy, a VS Code dev container on the Mac, and CI that builds and tests.
+Docker image with ROS 2 Jazzy, a VS Code dev container on the Mac, and a local check script that a git pre-push hook runs before every push. GitHub CI is deferred to Stage 4.
 **Done when** a hello-world ROS node runs on the Mac and on the Pi.
 
 ## Stage 2: Hardware discovery
