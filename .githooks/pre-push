@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Git pre-push hook: runs scripts/check.sh inside the dev container image
+# and blocks the push if the build or any test fails.
+# Skip once in an emergency with: git push --no-verify
+set -euo pipefail
+
+REPO="$(git rev-parse --show-toplevel)"
+IMAGE=roboto-chan-check
+
+if ! docker info >/dev/null 2>&1; then
+    echo "pre-push: Docker isn't running. Start Docker Desktop and push again." >&2
+    exit 1
+fi
+
+echo "pre-push: building check image (uses Docker's cache, no new downloads)..."
+docker build -q -f "$REPO/docker/Dockerfile" -t "$IMAGE" "$REPO" >/dev/null
+
+echo "pre-push: running checks..."
+if docker run --rm -v "$REPO:/Blackbox" "$IMAGE" bash /Blackbox/scripts/check.sh; then
+    echo "pre-push: checks passed, pushing."
+else
+    echo "pre-push: checks FAILED, push blocked. Fix the errors above and push again." >&2
+    exit 1
+fi
