@@ -1,0 +1,35 @@
+{
+  "name": "Roboto-chan (ROS 2 Jazzy)",
+  "build": {
+    "dockerfile": "../docker/Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/Blackbox",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/Blackbox,type=bind",
+  "remoteUser": "ryu",
+
+  // Don't hand the Mac's SSH or GPG agents to code inside the container.
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": "",
+    "GPG_AGENT_INFO": ""
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools"
+      ],
+      // Don't copy git config or git/Docker credentials into the container.
+      // Commit and push from the Mac instead.
+      "settings": {
+        "dev.containers.copyGitConfig": false,
+        "dev.containers.gitCredentialHelperConfigLocation": "none",
+        "dev.containers.dockerCredentialHelper": false,
+        "github.gitAuthentication": false,
+        "git.terminalAuthentication": false
+      }
+    }
+  }
+}
