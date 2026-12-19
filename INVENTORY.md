@@ -8,6 +8,7 @@ Tick each item once it's unboxed and checked. Items marked *(verify)* depend on 
 ### Compute
 - [ ] Raspberry Pi 5, 8GB
 - [ ] microSD card *(verify: included with kit or not)*
+- [ ] Raspberry Pi 5 Active Cooler
 
 ### Chassis and drive
 - [ ] TurboPi chassis frame and mounting hardware
@@ -39,7 +40,6 @@ Tick each item once it's unboxed and checked. Items marked *(verify)* depend on 
 ## To acquire
 
 - [ ] **2-3 extra microSD cards (32GB+, A2 rated).** One for the robot, one to test new images and rollback, and a known-good backup to fall back on.
-- [ ] **Pi 5 Active Cooler.** The Pi 5 throttles under steady load from vision processing and ROS, and a closed chassis makes it worse.
 - [ ] **Official Raspberry Pi 27W USB-C power supply.** To power the Pi on the bench without the battery, and to rule out power problems while debugging.
 - [ ] **USB-to-serial adapter (3.3V).** To read the Pi's boot console when it won't come up on Wi-Fi, and to sniff the expansion board's protocol.
 - [ ] **Spare 18650 cells.** To swap packs while one charges, and in case a cell ages. Match the kit's cell type and protection.
