@@ -1,0 +1,81 @@
+# ---------- ROS 2 / colcon ----------
+build/
+install/
+log/
+.colcon/
+COLCON_IGNORE
+*.bag
+*.db3
+*.mcap
+rosbag2_*/
+
+# ---------- C++ / CMake ----------
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+*.o
+*.obj
+*.so
+*.so.*
+*.a
+*.dylib
+*.exe
+*.out
+*.gch
+*.pch
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---------- OpenCV / vision output ----------
+# Captured frames, recordings and calibration dumps. Keep small test images in a tracked folder such as test/data/.
+captures/
+recordings/
+*.avi
+*.mp4
+calibration_output/
+
+# ---------- Docker / build artifacts ----------
+*.tar
+*.img
+*.img.xz
+*.zip
+.docker/
+docker-compose.override.yml
+
+# ---------- Secrets ----------
+*.pem
+*.key
+secrets/
+wifi.conf
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---------- Editors ----------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
