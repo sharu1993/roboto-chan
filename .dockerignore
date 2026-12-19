@@ -1,0 +1,19 @@
+# Keep these out of every Docker build context.
+.git
+**/build
+**/install
+**/log
+**/__pycache__
+.vscode
+.idea
+.DS_Store
+.env
+*.pem
+*.key
+secrets/
+wifi.conf
+*.tar
+*.img
+*.img.xz
+captures/
+recordings/
