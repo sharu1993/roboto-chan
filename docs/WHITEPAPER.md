@@ -5,7 +5,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 
 ## 1. Goal and hardware
 - **Goal:** build a robot on the Hiwonder TurboPi kit, writing everything ourselves with ROS 2, Python, C++ and OpenCV. Personal use only; not shared or sold.
-- **Brain:** Raspberry Pi 5, 8 GB. Kit edition (Standard or Advanced) still to be confirmed.
+- **Brain:** Raspberry Pi 5, 8 GB, on Hiwonder's **RasAdapter5A V1.1** expansion board. Kit edition: **Standard** (no voice module). Parts list in `INVENTORY.md`. *(Dec 20)*
 - **ROS version:** ROS 2 Jazzy on Ubuntu 24.04. ROS 1 does not support the Pi 5. *(Dec 19, 2026)*
 - **Navigation:** 2D lidar plus an IMU for roaming (Stage 7), rather than camera-only SLAM. *(Dec 19)*
 
@@ -53,7 +53,16 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Security:** the bridge has no login, so it is exposed only on the Ethernet link to the Mac, and set to read-only (no publishing, services or parameter changes from the viewer) unless deliberately enabled.
 - **How to use:** copy the code to the Pi, rebuild the image there, then run `./scripts/pi-debug.sh` on the Pi. In Lichtblick on the Mac, open a connection to `ws://192.168.2.2:8765`. Pass a different address as the script's first argument if the Pi's Ethernet address changes.
 
-## 7. Open items
+## 7. Bench safety and power (Stage 2) *(Dec 20)*
+- **USB mode (default):** the Pi runs from a USB-C supply and the expansion board's switch is **OFF**. Used for software, sensor, camera and protocol work. Motors and servos don't move.
+- **Battery mode (motor and servo tests only):** unplug the USB-C supply first, then switch the board **ON**.
+- **Never both at once** until Hiwonder's docs show how the board shares power with the Pi. Two sources at once could back-feed one into the other.
+- **Motor tests:** the chassis sits on a box with the wheels in the air, servo arms are clear, and a hand stays near the switch, which is the emergency stop. Low speeds and short runs.
+- **Batteries:** 2x 18650 cells, 3.7V 2200mAh each (about 8.4V full, 7.4V nominal). Charged with the kit charger, never unattended.
+- **Stop at once** if anything gets hot, smells, or the Pi reports undervoltage.
+- **Why:** nothing is known yet about how the board handles power, so the safe default is one source at a time and nothing able to move off the bench.
+
+## 8. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.
-- Confirm the kit edition (Standard or Advanced).
-- Open a PR from `work-branch` to `main` when the owner is ready.
+- Check whether the 45W USB-C charger gives the Pi 5 full USB current (it needs 5V 5A for the full 1.6A on its USB ports).
+- Mount the Pi and expansion board on the assembled chassis before the battery-mode tests.
