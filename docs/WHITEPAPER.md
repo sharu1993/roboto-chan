@@ -1,0 +1,58 @@
+# Roboto-chan White Paper
+
+A running record of the decisions behind Roboto-chan: what we chose, why, and when.
+Update this file in the same commit as any change that makes or reverses a decision.
+
+## 1. Goal and hardware
+- **Goal:** build a robot on the Hiwonder TurboPi kit, writing everything ourselves with ROS 2, Python, C++ and OpenCV. Personal use only; not shared or sold.
+- **Brain:** Raspberry Pi 5, 8 GB. Kit edition (Standard or Advanced) still to be confirmed.
+- **ROS version:** ROS 2 Jazzy on Ubuntu 24.04. ROS 1 does not support the Pi 5. *(Dec 19, 2026)*
+- **Navigation:** 2D lidar plus an IMU for roaming (Stage 7), rather than camera-only SLAM. *(Dec 19)*
+
+## 2. Product requirements *(Dec 19)*
+- One git repo holds everything.
+- Build output flashes simply to an SD card; updates are a copy of new build output.
+- Power on and everything works.
+- A debug mode for unit and targeted tests.
+- Updates over the LAN.
+- Docker for packaging.
+
+## 3. Repository and workflow
+- **Host:** private GitHub repo `sharu1993/roboto-chan`, using SHA-256 commit IDs. *(Dec 19)*
+- **Branches:** all work happens on `work-branch`. Nothing is committed to `main` directly; `main` changes only through pull requests. *(Dec 19)*
+- **Authorship:** commits name only the owner. No AI co-author lines. *(Dec 19)*
+- **Review:** changes are written into the local folder for review in VS Code. Every commit and its exact message is approved before committing. Downloads and installs need approval first. *(Dec 19)*
+- **License:** Proprietary. *(Dec 19)*
+- **Roadmap:** seven stages, each ending in a test on the real robot. See `ROADMAP.md`. *(Dec 19)*
+
+## 4. Development environment (Stage 1)
+- **Docker image** (`docker/Dockerfile`), same image on the Mac and the Pi:
+  - Base `ros:jazzy-ros-base-noble`, **pinned by digest** so it never changes silently. Bump it on purpose, as a reviewed commit.
+  - Non-root user **`ryu`**, no password, no sudo.
+  - Workspace mounted at **`/Blackbox`** inside the container.
+  - `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`: ROS traffic stays on the machine unless deliberately opened.
+- **VS Code dev container** (`.devcontainer/devcontainer.json`): opens the repo inside the image. Git credentials, SSH and GPG agents are not shared into the container; commits and pushes happen on the Mac.
+- **`.dockerignore`** keeps `.git`, secrets, build output and images out of every build.
+- **Tests:** pytest unit tests plus the `flake8` and `pep257` linters. No copyright-header check (personal project).
+- **No GitHub CI for now.** `scripts/check.sh` does a clean build and runs every test; a git **pre-push hook** (`.githooks/pre-push`, enabled with `core.hooksPath`) runs it in the container and blocks failed pushes. GitHub CI is revisited at Stage 4. *(Dec 19)*
+- **First package:** `roboto_hello`, a hello-world node publishing on `/hello`, used to prove the toolchain end to end.
+
+## 5. Raspberry Pi setup (manual, until the Stage 4 image) *(Dec 20)*
+- **OS:** Ubuntu Server 24.04 LTS (64-bit), flashed with Raspberry Pi Imager to a 256 GB microSD.
+- **Hostname** `miniryu`, user `ryu`.
+- **SSH:** a dedicated key (`~/.ssh/roboto_pi` on the Mac, with a passphrase). Password and keyboard-interactive login are off and root login is disabled, in `/etc/ssh/sshd_config.d/01-hardening.conf`. Verified that password logins are refused.
+- **Networking:** extra Wi-Fi networks in `/etc/netplan/60-extra-wifi.yaml` (root-only permissions). Ethernet DHCP in `/etc/netplan/70-ethernet.yaml`. Bench setup uses the Mac's Internet Sharing over an Ethernet adapter, with the Pi at `192.168.2.2`. Networks with client isolation can't be used, because the Mac can't reach the Pi on them.
+- **Power on the bench:** USB-C supply, with the robot's battery switched off.
+- **Docker:** installed from Docker's official apt repository. `ryu` is **not** in the `docker` group, because that group is root-equivalent; Docker is run with `sudo`.
+- **Deploying code:** `git archive work-branch | ssh ... tar -x` from the Mac. Only committed files go over, and no GitHub credentials ever live on the Pi.
+
+## 6. Debugging the Pi from the Mac *(Dec 20)*
+- **Choice:** a visual bridge. `foxglove_bridge` runs on the Pi and serves ROS topics over one WebSocket port (8765). The Mac views them in **Lichtblick**, an open-source desktop viewer that needs no account.
+- **Why:** Docker Desktop runs containers inside a hidden VM on the Mac, which blocks the Pi's replies to ROS's default DDS traffic. A single TCP connection avoids that and needs no ROS install on the Mac.
+- **Rejected for now:** Zenoh middleware (more setup, changes the base image) and DDS static peers (likely blocked by Docker Desktop's networking).
+- **Security:** the bridge has no login, so it is exposed only on the Ethernet link to the Mac, and set to read-only (no publishing, services or parameter changes from the viewer) unless deliberately enabled.
+
+## 7. Open items
+- Replace the placeholder maintainer email in `package.xml` and `setup.py`.
+- Confirm the kit edition (Standard or Advanced).
+- Open a PR from `work-branch` to `main` when the owner is ready.
