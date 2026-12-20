@@ -25,5 +25,5 @@ colcon --log-base "$OUT/log" test \
     --pytest-args -p no:cacheprovider
 
 echo "==> results"
-colcon test-result --test-result-base "$OUT/build" --verbose
+colcon --log-base "$OUT/log" test-result --test-result-base "$OUT/build" --verbose
 echo "==> all checks passed"
