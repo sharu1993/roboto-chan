@@ -15,9 +15,9 @@ Source: the kit's printed "Raspberry Pi 5 Packing List" (page 01 of the manual).
 - Note: the kit's optional 32GB card, card reader and heat sink come only in the "TurboPi with Raspberry Pi" kit, so we don't have them.
 
 ### Chassis and drive
-- [ ] Bracket set (chassis frame and mounting plates)
-- [ ] 4x mecanum wheels
-- [ ] 4x TT gear motors (DC)
+- [x] Bracket set (chassis frame and mounting plates)
+- [x] 4x mecanum wheels
+- [x] 4x TT gear motors (DC)
 
 ### Electronics
 - [x] Raspberry Pi 5 expansion board, silkscreen **"RasAdapter5A V1.1"** (motor, servo, sensor and power control)
@@ -26,22 +26,22 @@ Source: the kit's printed "Raspberry Pi 5 Packing List" (page 01 of the manual).
 
 ### Vision
 - [x] HD wide-angle camera, **USB** (connects with the USB camera cable, not a CSI ribbon)
-- [ ] USB camera cable
-- [ ] 2x anti-blocking servos (camera pan-tilt)
+- [x] USB camera cable
+- [x] 2x anti-blocking servos (camera pan-tilt)
 
 ### Sensors
-- [ ] Glowy ultrasonic distance sensor (built-in RGB lights)
-- [ ] 4-channel infrared line follower
+- [x] Glowy ultrasonic distance sensor (built-in RGB lights)
+- [x] 4-channel infrared line follower
 
 ### Power
 - [x] 2x 18650 lithium cells, 3.7V 2200mAh each (label checked Dec 20; the packing list calls them "Lipo batteries")
-- [ ] Battery holder case
-- [ ] Battery charger + USB cable
+- [x] Battery holder case
+- [x] Battery charger + USB cable
 
 ### Misc
-- [ ] EVA balls (red, green, blue), targets for color tracking
-- [ ] 4-pin wires (20cm), sensor cables
-- [ ] Accessory bag (screws, standoffs, screwdriver)
+- [x] EVA balls (red, green, blue), targets for color tracking
+- [x] 4-pin wires (20cm), sensor cables
+- [x] Accessory bag (screws, standoffs, screwdriver)
 
 ## To acquire
 
