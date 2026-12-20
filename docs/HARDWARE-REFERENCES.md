@@ -33,11 +33,39 @@ We don't install Hiwonder's software or image. Everything below is **unverified 
 - Register 2: RGB mode (0 = solid color, 1 = breathing).
 - Registers 3-5 and 6-8: R, G, B of the two LEDs. Registers 9-14: breathing cycle per channel.
 
+## Port map (our names, from the board photo, Dec 20)
+Board seen from above, with the Pi's USB and Ethernet ports at the top. Names are ours; Hiwonder's silkscreen is in quotes where readable. Items marked `?` still need checking on the board.
+
+```
+              Pi USB / Ethernet ports (top)
+ +-------------------------------------------------------+
+ | BUZZER        PWM servo pins "1 2 3 4"   (K2 button)   |
+ | (RGB-A)                         BUS-1 BUS-2  LED1 LED2  |
+ |                PWM pins "S + -" ?           (K1 button)|
+ |   [MCU]                                                |
+ |                         MOTOR block "M1-M4"   ON/OFF   |
+ |                         (2 x 2, order ?)      switch   |
+ |               GPIO-24 "IO24"  GPIO-22 "IO22"           |
+ | (RGB-B)                                       DC jack  |
+ |  I2C-A           I2C-B           I2C-C                 |
+ |  "SCL SDA GND 5V" "SCL SDA GND 5V" (label hidden)      |
+ +-------------------------------------------------------+
+  40-pin header runs down the left edge, under the board
+```
+
+| Our name | Where | What it is | Status |
+|---|---|---|---|
+| I2C-A, I2C-B, I2C-C | bottom edge, left to right | I2C bus 1 + 5V, labeled "SCL SDA GND 5V" (C's label hidden) | B and C confirmed: sonar and line follower answer there |
+| GPIO-22, GPIO-24 | vertical 4-pin connectors above the bottom row | Pi GPIO 22 / 24 ports, **not I2C** | plugging I2C sensors here gives empty scans and dark sensors (happened Dec 20) |
+| MOTOR block | right of center, 2 x 2 two-pin connectors | M1-M4 motor outputs | order `?` |
+| BUS-1, BUS-2 | top right, white 3-pin | bus servo ports | `?` |
+| PWM pins | top, pin headers | PWM servo outputs | `?` |
+
 ## Probed on our robot (Dec 20)
 - USB camera: icSpring, USB ID `32e6:9005`, at `/dev/video0` and `/dev/video1` (`/dev/video19` and up are the Pi 5's own image processor).
 - Power: the board runs the Pi from the battery. The I2C sensor ports are powered in USB mode too.
 - I2C bus 1 (sensors in the correct ports; same result on battery and on USB-C): sonar at **0x77**, line follower at **0x78**. 0x78 is above the range `i2cdetect` scans by default, so use `i2cdetect -y -a 1`. The bus also acknowledges the general-call address 0x00 (one of the sensors answers it); not a device.
-- First scans found nothing because the sensors were plugged into the wrong ports.
+- Wiring now: sonar and line follower in I2C-B and I2C-C. First scans found nothing because they were in GPIO-22 and GPIO-24 by mistake.
 
 ## Still to find
 - 4-channel line follower: I2C address and register.
