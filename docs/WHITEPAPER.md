@@ -53,7 +53,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Security:** the bridge has no login, so it is exposed only on the Ethernet link to the Mac, and set to read-only (no publishing, services or parameter changes from the viewer) unless deliberately enabled.
 - **How to use:** copy the code to the Pi, rebuild the image there, then run `./scripts/pi-debug.sh` on the Pi. In Lichtblick on the Mac, open a connection to `ws://192.168.2.2:8765`. Pass a different address as the script's first argument if the Pi's Ethernet address changes.
 
-## 7. Bench safety and power (Stage 2) *(Dec 20)*
+## 7. Bench safety, power and Pi interfaces (Stage 2) *(Dec 20)*
 - **USB mode (default):** the Pi runs from a USB-C supply (a 45W charger; the Pi reports `max_current` 5000, so its USB ports get full current) and the expansion board's switch is **OFF**. Used for software, sensor, camera and protocol work. Motors and servos don't move.
 - **Battery mode (motor and servo tests only):** unplug the USB-C supply first, then switch the board **ON**.
 - **Never both at once** until Hiwonder's docs show how the board shares power with the Pi. Two sources at once could back-feed one into the other.
@@ -61,6 +61,9 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Batteries:** 2x 18650 cells, 3.7V 2200mAh each (about 8.4V full, 7.4V nominal). Charged with the kit charger, never unattended.
 - **Stop at once** if anything gets hot, smells, or the Pi reports undervoltage.
 - **Why:** nothing is known yet about how the board handles power, so the safe default is one source at a time and nothing able to move off the bench.
+
+- **Pi interfaces:** I2C was already on (`dtparam=i2c_arm=on`, `/dev/i2c-1`). For the board's serial link, `dtparam=uart0=on` was added to `/boot/firmware/config.txt`, so GPIO 14/15 is `/dev/ttyAMA0`. The Linux console moved off those pins to the Pi 5's separate debug port (`console=ttyAMA10,115200` in `cmdline.txt`), so nothing but our code talks to the board, and a rescue console stays available. Backups: `*.bak` next to both files. `i2c-tools` installed on the Pi for bus scans.
+- **Container hardware access:** `scripts/pi-hw-shell.sh` passes in only `/dev/ttyAMA0` and `/dev/i2c-1`, and adds the container user to the `dialout` group by number. No `--privileged`. More devices (camera, GPIO) are added one by one as each is needed.
 
 ## 8. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.
