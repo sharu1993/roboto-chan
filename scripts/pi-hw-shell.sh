@@ -3,18 +3,25 @@
 # expansion board's serial port and the I2C bus, and nothing else.
 #   /dev/ttyAMA0  serial link to the expansion board (GPIO 14/15, UART0)
 #   /dev/i2c-1    I2C bus for the sonar and line follower
-# Both are group "dialout" (gid 20) on the Pi, so the container user ryu is
-# added to that group by number. No --privileged, no network ports.
+# The container user ryu is added, by number, to whatever groups own these
+# devices on the Pi (dialout for serial, i2c for I2C), read from the devices
+# themselves. No --privileged, no network ports.
 # Usage: ./scripts/pi-hw-shell.sh
 set -euo pipefail
 
 REPO="$HOME/roboto-chan"
-DIALOUT_GID="$(getent group dialout | cut -d: -f3)"
+DEVICES=(/dev/ttyAMA0 /dev/i2c-1)
+
+ARGS=()
+for dev in "${DEVICES[@]}"; do
+    ARGS+=(--device "$dev")
+done
+for gid in $(stat -c %g "${DEVICES[@]}" | sort -u); do
+    ARGS+=(--group-add "$gid")
+done
 
 sudo docker run --rm -it --name roboto-hw \
-    --device /dev/ttyAMA0 \
-    --device /dev/i2c-1 \
-    --group-add "$DIALOUT_GID" \
+    "${ARGS[@]}" \
     -v "$REPO:/Blackbox" \
     roboto-chan-dev \
     bash

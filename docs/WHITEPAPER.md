@@ -63,7 +63,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Why:** nothing is known yet about how the board handles power, so the safe default is one source at a time and nothing able to move off the bench.
 
 - **Pi interfaces:** I2C was already on (`dtparam=i2c_arm=on`, `/dev/i2c-1`). For the board's serial link, `dtparam=uart0=on` was added to `/boot/firmware/config.txt`, so GPIO 14/15 is `/dev/ttyAMA0`. The Linux console moved off those pins to the Pi 5's separate debug port (`console=ttyAMA10,115200` in `cmdline.txt`), so nothing but our code talks to the board, and a rescue console stays available. Backups: `*.bak` next to both files. `i2c-tools` installed on the Pi for bus scans.
-- **Container hardware access:** `scripts/pi-hw-shell.sh` passes in only `/dev/ttyAMA0` and `/dev/i2c-1`, and adds the container user to the `dialout` group by number. No `--privileged`. More devices (camera, GPIO) are added one by one as each is needed.
+- **Container hardware access:** `scripts/pi-hw-shell.sh` passes in only `/dev/ttyAMA0` and `/dev/i2c-1`, and adds the container user, by number, to the groups that own those devices on the Pi (`dialout` for serial, `i2c` for I2C). No `--privileged`. The image strips the container user of every extra group it inherits from the base image (including `sudo` and `adm`) and locks its password. More devices (camera, GPIO) are added one by one as each is needed.
 
 ## 8. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.

@@ -21,9 +21,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Rename the base image's non-root "ubuntu" user (uid 1000) to "ryu",
-# and create the workspace folder owned by that user. No password, no sudo.
+# and create the workspace folder owned by that user. No password, no sudo:
+# the base user comes in groups like sudo and adm, so strip every extra
+# group and lock the password. Hardware groups are added at run time,
+# by number, only for the devices a script passes in.
 RUN usermod -l ryu -d /home/ryu -m ubuntu \
  && groupmod -n ryu ubuntu \
+ && usermod -G '' ryu \
+ && passwd -l ryu \
  && mkdir -p /Blackbox \
  && chown ryu:ryu /Blackbox
 
