@@ -33,6 +33,12 @@ We don't install Hiwonder's software or image. Everything below is **unverified 
 - Register 2: RGB mode (0 = solid color, 1 = breathing).
 - Registers 3-5 and 6-8: R, G, B of the two LEDs. Registers 9-14: breathing cycle per channel.
 
+## Probed on our robot (Dec 20)
+- USB camera: icSpring, USB ID `32e6:9005`, at `/dev/video0` and `/dev/video1` (`/dev/video19` and up are the Pi 5's own image processor).
+- Power: the board runs the Pi from the battery. The I2C sensor ports are powered in USB mode too.
+- I2C bus 1 (sensors in the correct ports; same result on battery and on USB-C): sonar at **0x77**, line follower at **0x78**. 0x78 is above the range `i2cdetect` scans by default, so use `i2cdetect -y -a 1`. The bus also acknowledges the general-call address 0x00 (one of the sensors answers it); not a device.
+- First scans found nothing because the sensors were plugged into the wrong ports.
+
 ## Still to find
 - 4-channel line follower: I2C address and register.
 - USB camera: model and supported resolutions (we'll read this from the Pi in step 5).

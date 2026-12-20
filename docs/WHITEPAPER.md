@@ -58,6 +58,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Battery mode (motor and servo tests only):** unplug the USB-C supply first, then switch the board **ON**.
 - **Never both at once** until Hiwonder's docs show how the board shares power with the Pi. Two sources at once could back-feed one into the other.
 - **Motor tests:** the chassis sits on a box with the wheels in the air, servo arms are clear, and a hand stays near the switch, which is the emergency stop. Low speeds and short runs.
+- **Found on the bench (Dec 20):** with USB-C unplugged and the switch ON, the board powers the Pi from the battery (it boots and SSH works). The I2C sensor ports also work on USB-C power alone (sonar and line follower both answer), so sensor and camera work stays in USB mode. Battery mode is only needed for motors and servos.
 - **Batteries:** 2x 18650 cells, 3.7V 2200mAh each (about 8.4V full, 7.4V nominal). Charged with the kit charger, never unattended.
 - **Stop at once** if anything gets hot, smells, or the Pi reports undervoltage.
 - **Why:** nothing is known yet about how the board handles power, so the safe default is one source at a time and nothing able to move off the bench.
