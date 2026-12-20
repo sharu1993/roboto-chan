@@ -51,6 +51,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Why:** Docker Desktop runs containers inside a hidden VM on the Mac, which blocks the Pi's replies to ROS's default DDS traffic. A single TCP connection avoids that and needs no ROS install on the Mac.
 - **Rejected for now:** Zenoh middleware (more setup, changes the base image) and DDS static peers (likely blocked by Docker Desktop's networking).
 - **Security:** the bridge has no login, so it is exposed only on the Ethernet link to the Mac, and set to read-only (no publishing, services or parameter changes from the viewer) unless deliberately enabled.
+- **How to use:** copy the code to the Pi, rebuild the image there, then run `./scripts/pi-debug.sh` on the Pi. In Lichtblick on the Mac, open a connection to `ws://192.168.2.2:8765`. Pass a different address as the script's first argument if the Pi's Ethernet address changes.
 
 ## 7. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.
