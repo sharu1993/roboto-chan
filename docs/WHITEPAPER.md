@@ -54,7 +54,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **How to use:** copy the code to the Pi, rebuild the image there, then run `./scripts/pi-debug.sh` on the Pi. In Lichtblick on the Mac, open a connection to `ws://192.168.2.2:8765`. Pass a different address as the script's first argument if the Pi's Ethernet address changes.
 
 ## 7. Bench safety and power (Stage 2) *(Dec 20)*
-- **USB mode (default):** the Pi runs from a USB-C supply and the expansion board's switch is **OFF**. Used for software, sensor, camera and protocol work. Motors and servos don't move.
+- **USB mode (default):** the Pi runs from a USB-C supply (a 45W charger; the Pi reports `max_current` 5000, so its USB ports get full current) and the expansion board's switch is **OFF**. Used for software, sensor, camera and protocol work. Motors and servos don't move.
 - **Battery mode (motor and servo tests only):** unplug the USB-C supply first, then switch the board **ON**.
 - **Never both at once** until Hiwonder's docs show how the board shares power with the Pi. Two sources at once could back-feed one into the other.
 - **Motor tests:** the chassis sits on a box with the wheels in the air, servo arms are clear, and a hand stays near the switch, which is the emergency stop. Low speeds and short runs.
@@ -64,5 +64,4 @@ Update this file in the same commit as any change that makes or reverses a decis
 
 ## 8. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.
-- Check whether the 45W USB-C charger gives the Pi 5 full USB current (it needs 5V 5A for the full 1.6A on its USB ports).
 - Mount the Pi and expansion board on the assembled chassis before the battery-mode tests.
