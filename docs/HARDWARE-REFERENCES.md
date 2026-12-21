@@ -94,9 +94,21 @@ Read from Hiwonder's SDK file to learn the protocol; none of their code is copie
 | 10 | OLED | Pi -> board | Not used. |
 | 11 | RGB | Pi -> board | `01`, uint8 count, then per LED: uint8 index (**0-based**), R, G, B |
 
+### Confirmed on the robot (Dec 21, `board_listen.py`, 10 s)
+- Baud rate, frame layout and CRC are right: 819 bytes, 91 good frames, 0 bad CRC.
+- The board sends a battery report **on its own, about every 110 ms**, with no request from the Pi.
+- The value is probably mV, but it is **not validated**: with **no battery connected** (USB-C only, Dec 21) the board still reported 7554-7728 mV, with dips and slow recoveries. So this number can't yet tell whether a battery is present or how charged it is. Check it against a multimeter in battery mode later.
+- **Buttons are not sent over serial:** K1 and K2 were pressed during 10 s and 30 s runs and no KEY frame arrived (every byte was a battery frame). They are plain Pi GPIO pins (below).
+
+### Buttons (Dec 21, `gpiomon` on the Pi)
+- **K1 = GPIO13, K2 = GPIO23**, on `gpiochip4` (the Pi 5 header chip under Ubuntu's kernel). K1 vs K2 assumes K1 was pressed first.
+- **Active low:** pressed = 0. The lines float without a pull-up, so our code must request them as inputs **with the internal pull-up** (`--bias=pull-up`). Without it, no presses showed.
+- **Contact bounce** of a few tens of microseconds was seen, so the driver needs debouncing (ignore changes within about 20 ms).
+- Read command used (inputs only, nothing driven):
+  `sudo gpiomon --bias=pull-up gpiochip4 13 23`
+
 ### Things to confirm on the robot
-- Whether the board sends battery and key reports on its own, and how often (`tools/board/board_listen.py` answers this, read only).
-- Battery unit (mV expected: about 7400-8400 for our two cells).
+- What the battery value really measures (compare with a multimeter, battery mode).
 - Whether the board stops the motors by itself if the Pi stops sending (a watchdog). Assume **no** until proven: our code must always send a stop.
 - Motor direction sign per wheel, and which PWM port is pan vs tilt.
 
