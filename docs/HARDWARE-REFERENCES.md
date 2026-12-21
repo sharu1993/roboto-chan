@@ -67,6 +67,39 @@ Board seen from above, with the Pi's USB and Ethernet ports at the top. Names ar
 - I2C bus 1 (sensors in the correct ports; same result on battery and on USB-C): sonar at **0x77**, line follower at **0x78**. 0x78 is above the range `i2cdetect` scans by default, so use `i2cdetect -y -a 1`. The bus also acknowledges the general-call address 0x00 (one of the sensors answers it); not a device.
 - Wiring now: sonar and line follower in I2C-B and I2C-C. First scans found nothing because they were in GPIO-22 and GPIO-24 by mistake.
 
+## Board serial protocol (step 6, from Hiwonder's `ros_robot_controller_sdk.py`, Dec 20)
+Read from Hiwonder's SDK file to learn the protocol; none of their code is copied here. Our own implementation is `tools/board/rrc_protocol.py`.
+**Never run Hiwonder's file directly:** its `__main__` spins all four motors at 50% duty.
+
+### Link
+- `/dev/ttyAMA0`, **1,000,000 baud**, 8 data bits, no parity, 1 stop bit, no flow control.
+- Same frame in both directions: `AA 55 FUNC LEN DATA... CRC`.
+  (Hiwonder's comment says "Length, Function", but the code sends FUNC first, then LEN.)
+- CRC: **CRC-8/MAXIM** (Dallas 1-Wire: reflected polynomial 0x8C, start 0) over FUNC, LEN and DATA.
+- Multi-byte numbers are little-endian. Floats are 32-bit IEEE.
+
+### Functions
+| FUNC | Name | Direction | Payload |
+|---|---|---|---|
+| 0 | SYS | board -> Pi | `04` + uint16 battery voltage (probably mV) |
+| 1 | LED | Pi -> board | uint8 led id (1-based), uint16 on ms, uint16 off ms, uint16 repeat |
+| 2 | BUZZER | Pi -> board | uint16 frequency Hz, uint16 on ms, uint16 off ms, uint16 repeat |
+| 3 | MOTOR | Pi -> board | `05` (duty) or `01` (speed), uint8 count, then per motor: uint8 motor index (**0-based**: M1 = 0), float32 value. Duty is -100..100. Speed needs wheel encoders, which our TT motors don't have, so we use duty. |
+| 4 | PWM_SERVO | both | Set: `01`, uint16 move time ms, uint8 count, then per servo: uint8 id (**1-based**), uint16 pulse us (500-2500). Read position: `05 id`, reply id, cmd, uint16. Offset: set `07 id int8`, read `09 id`. Hiwonder numbers the PWM ports 1-4 "from the inside out". |
+| 5 | BUS_SERVO | both | Not used on our robot (no bus servos). Sub-commands exist for move, stop, torque, id, offset and limits. |
+| 6 | KEY | board -> Pi | uint8 key id, uint8 event bits (0x01 pressed, 0x20 click, 0x40 double click, 0x02 long press, others) |
+| 7 | IMU | board -> Pi | 6 x float32 (ax, ay, az, gx, gy, gz). Board variant A has no IMU. |
+| 8 | GAMEPAD | board -> Pi | Not used. |
+| 9 | SBUS | board -> Pi | Not used. |
+| 10 | OLED | Pi -> board | Not used. |
+| 11 | RGB | Pi -> board | `01`, uint8 count, then per LED: uint8 index (**0-based**), R, G, B |
+
+### Things to confirm on the robot
+- Whether the board sends battery and key reports on its own, and how often (`tools/board/board_listen.py` answers this, read only).
+- Battery unit (mV expected: about 7400-8400 for our two cells).
+- Whether the board stops the motors by itself if the Pi stops sending (a watchdog). Assume **no** until proven: our code must always send a stop.
+- Motor direction sign per wheel, and which PWM port is pan vs tilt.
+
 ## Still to find
 - 4-channel line follower: I2C address and register.
 - USB camera: model and supported resolutions (we'll read this from the Pi in step 5).
