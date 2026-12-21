@@ -102,6 +102,7 @@ Read from Hiwonder's SDK file to learn the protocol; none of their code is copie
 
 ### Part tests (step 7)
 - **Buzzer** (`tools/board/try_buzzer.py`, Dec 21): beeped in USB mode with no battery connected. This is the first command we sent, so the Pi-to-board direction (frame layout and CRC) works, and the buzzer runs on USB power.
+- **RGB LEDs** (`tools/board/try_rgb.py`, Dec 21): red, green, blue on both, then each alone in white, all correct in USB mode. The LED index on the wire is 0-based (LED 1 = 0). **LED 1 is the one on the same side as the K2 button**, which on our port map is the top half, so most likely RGB-A (by the buzzer); LED 2 is the other.
 
 ### Buttons (Dec 21, `gpiomon` on the Pi)
 - **K1 = GPIO13, K2 = GPIO23**, on `gpiochip4` (the Pi 5 header chip under Ubuntu's kernel). K1 vs K2 assumes K1 was pressed first.
