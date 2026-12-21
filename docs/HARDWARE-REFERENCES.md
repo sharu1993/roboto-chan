@@ -100,6 +100,9 @@ Read from Hiwonder's SDK file to learn the protocol; none of their code is copie
 - The value is probably mV, but it is **not validated**: with **no battery connected** (USB-C only, Dec 21) the board still reported 7554-7728 mV, with dips and slow recoveries. So this number can't yet tell whether a battery is present or how charged it is. Check it against a multimeter in battery mode later.
 - **Buttons are not sent over serial:** K1 and K2 were pressed during 10 s and 30 s runs and no KEY frame arrived (every byte was a battery frame). They are plain Pi GPIO pins (below).
 
+### Part tests (step 7)
+- **Buzzer** (`tools/board/try_buzzer.py`, Dec 21): beeped in USB mode with no battery connected. This is the first command we sent, so the Pi-to-board direction (frame layout and CRC) works, and the buzzer runs on USB power.
+
 ### Buttons (Dec 21, `gpiomon` on the Pi)
 - **K1 = GPIO13, K2 = GPIO23**, on `gpiochip4` (the Pi 5 header chip under Ubuntu's kernel). K1 vs K2 assumes K1 was pressed first.
 - **Active low:** pressed = 0. The lines float without a pull-up, so our code must request them as inputs **with the internal pull-up** (`--bias=pull-up`). Without it, no presses showed.
