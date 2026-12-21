@@ -104,6 +104,7 @@ Read from Hiwonder's SDK file to learn the protocol; none of their code is copie
 - **Buzzer** (`tools/board/try_buzzer.py`, Dec 21): beeped in USB mode with no battery connected. This is the first command we sent, so the Pi-to-board direction (frame layout and CRC) works, and the buzzer runs on USB power.
 - **RGB LEDs** (`tools/board/try_rgb.py`, Dec 21): red, green, blue on both, then each alone in white, all correct in USB mode. The LED index on the wire is 0-based (LED 1 = 0). **LED 1 is the one on the same side as the K2 button**, which on our port map is the top half, so most likely RGB-A (by the buzzer); LED 2 is the other.
 - **Sonar** (`tools/board/try_sonar.py`, Dec 21): distance reads and the eye colors follow it (red, yellow and green all seen), in USB mode. Register map from Hiwonder's page works as written. Distance **accuracy not yet checked** against a ruler.
+- **Buttons** (`tools/board/try_buttons.py`, Dec 21): inside the container (`/dev/gpiochip4`, `python3-libgpiod`), 3 presses each on K1 and K2 all reported once, with no bounce after the 20 ms debounce. Confirms K1 = GPIO13, K2 = GPIO23, active low with pull-up.
 - **Line follower** (`tools/board/try_line_follower.py`): **NOT TESTED YET** (needs white paper and black tape; on the TODO list). Its register layout isn't in Hiwonder's public docs, so the script is a read-only discovery tool: it prints the bits of the first 4 registers at address 0x78 so we can see which bits flip over a dark line.
 
 ### Buttons (Dec 21, `gpiomon` on the Pi)

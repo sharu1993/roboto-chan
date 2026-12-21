@@ -20,6 +20,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
     && rm -rf /var/lib/apt/lists/*
 
+# GPIO access (buttons K1/K2), added in Stage 2. Kept as its own layer so
+# adding it doesn't re-download the packages above.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3-libgpiod \
+    && rm -rf /var/lib/apt/lists/*
+
 # Rename the base image's non-root "ubuntu" user (uid 1000) to "ryu",
 # and create the workspace folder owned by that user. No password, no sudo:
 # the base user comes in groups like sudo and adm, so strip every extra
