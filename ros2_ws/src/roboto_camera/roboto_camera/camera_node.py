@@ -1,4 +1,5 @@
-"""Publishes the USB camera as JPEG images, plus a focus (sharpness) score.
+"""
+Publishes the USB camera as JPEG images, plus a focus (sharpness) score.
 
 Topics:
   camera/image/compressed  sensor_msgs/CompressedImage, JPEG
@@ -17,7 +18,8 @@ from std_msgs.msg import Float32
 
 
 def sharpness(gray):
-    """Return the variance of the Laplacian of a grayscale image.
+    """
+    Return the variance of the Laplacian of a grayscale image.
 
     Edges give large Laplacian values, so a well-focused picture scores
     higher than a blurry one of the same scene. Compare numbers only for
