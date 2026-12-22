@@ -5,7 +5,7 @@ Update this file in the same commit as any change that makes or reverses a decis
 
 ## 1. Goal and hardware
 - **Goal:** build a robot on the Hiwonder TurboPi kit, writing everything ourselves with ROS 2, Python, C++ and OpenCV. Personal use only; not shared or sold.
-- **Brain:** Raspberry Pi 5, 8 GB. Kit edition (Standard or Advanced) still to be confirmed.
+- **Brain:** Raspberry Pi 5, 8 GB, on Hiwonder's **RasAdapter5A V1.1** expansion board. Kit edition: **Standard** (no voice module). Parts list in `INVENTORY.md`. *(Dec 20)*
 - **ROS version:** ROS 2 Jazzy on Ubuntu 24.04. ROS 1 does not support the Pi 5. *(Dec 19, 2026)*
 - **Navigation:** 2D lidar plus an IMU for roaming (Stage 7), rather than camera-only SLAM. *(Dec 19)*
 
@@ -53,7 +53,26 @@ Update this file in the same commit as any change that makes or reverses a decis
 - **Security:** the bridge has no login, so it is exposed only on the Ethernet link to the Mac, and set to read-only (no publishing, services or parameter changes from the viewer) unless deliberately enabled.
 - **How to use:** copy the code to the Pi, rebuild the image there, then run `./scripts/pi-debug.sh` on the Pi. In Lichtblick on the Mac, open a connection to `ws://192.168.2.2:8765`. Pass a different address as the script's first argument if the Pi's Ethernet address changes.
 
-## 7. Open items
+## 7. Bench safety, power and Pi interfaces (Stage 2) *(Dec 20)*
+- **USB mode (default):** the Pi runs from a USB-C supply (a 45W charger; the Pi reports `max_current` 5000, so its USB ports get full current) and the expansion board's switch is **OFF**. Used for software, sensor, camera and protocol work. Motors and servos don't move.
+- **Battery mode (motor and servo tests only):** unplug the USB-C supply first, then switch the board **ON**.
+- **Never both at once** until Hiwonder's docs show how the board shares power with the Pi. Two sources at once could back-feed one into the other.
+- **Motor tests:** the chassis sits on a box with the wheels in the air, servo arms are clear, and a hand stays near the switch, which is the emergency stop. Low speeds and short runs.
+- **Found on the bench (Dec 20):** with USB-C unplugged and the switch ON, the board powers the Pi from the battery (it boots and SSH works). The I2C sensor ports also work on USB-C power alone (sonar and line follower both answer), so sensor and camera work stays in USB mode. Battery mode is only needed for motors and servos.
+- **Batteries:** 2x 18650 cells, 3.7V 2200mAh each (about 8.4V full, 7.4V nominal). Charged with the kit charger, never unattended.
+- **Stop at once** if anything gets hot, smells, or the Pi reports undervoltage.
+- **Why:** nothing is known yet about how the board handles power, so the safe default is one source at a time and nothing able to move off the bench.
+
+- **Pi interfaces:** I2C was already on (`dtparam=i2c_arm=on`, `/dev/i2c-1`). For the board's serial link, `dtparam=uart0=on` was added to `/boot/firmware/config.txt`, so GPIO 14/15 is `/dev/ttyAMA0`. The Linux console moved off those pins to the Pi 5's separate debug port (`console=ttyAMA10,115200` in `cmdline.txt`), so nothing but our code talks to the board, and a rescue console stays available. Backups: `*.bak` next to both files. `i2c-tools` installed on the Pi for bus scans.
+- **Container hardware access:** `scripts/pi-hw-shell.sh` passes in only `/dev/ttyAMA0`, `/dev/i2c-1` and `/dev/gpiochip4` (header GPIO, for the buttons) and `/dev/video0` (USB camera), both added Dec 21, and adds the container user, by number, to the groups that own those devices on the Pi (`dialout` for serial, `i2c` for I2C, the GPIO chip's group). `python3-libgpiod` is in the image for GPIO (user choice, Dec 21). No `--privileged`. The image strips the container user of every extra group it inherits from the base image (including `sudo` and `adm`) and locks its password. More devices (camera, GPIO) are added one by one as each is needed.
+
+## 8. Live camera view (Stage 2) *(Dec 21)*
+- **Choice:** our own small ROS 2 node, `roboto_camera`, reads the USB camera with OpenCV and publishes JPEG images on `camera/image/compressed`, plus a focus score on `camera/sharpness`. Lichtblick on the Mac shows them through the same `foxglove_bridge` setup as section 6.
+- **Why:** reuses the viewer we already have, needs no new packages (OpenCV and ROS are in the image), and JPEG keeps the Ethernet traffic small. An OpenCV window can't open over SSH because the Pi has no display.
+- **Focus score:** the variance of the Laplacian (how strong the edges are). Higher is sharper; only compare numbers for the same scene. The lens is believed to be fixed-focus, so the score is used to find the distances where the picture is sharp.
+- **Security:** `scripts/pi-camera-view.sh` passes in only `/dev/video0`, publishes port 8765 only on the Ethernet address, and keeps the bridge read-only.
+- **Stage 3:** this node is the start of the camera driver.
+
+## 9. Open items
 - Replace the placeholder maintainer email in `package.xml` and `setup.py`.
-- Confirm the kit edition (Standard or Advanced).
-- Open a PR from `work-branch` to `main` when the owner is ready.
+- Mount the Pi and expansion board on the assembled chassis before the battery-mode tests.

@@ -18,6 +18,9 @@ Build checklist in order. Tick items off as they're done.
 - [ ] Read Hiwonder's SDK to learn the expansion board protocol
 - [ ] Confirm camera works on Pi 5 via libcamera
 - [ ] Map every sensor and actuator to its port and bus
+- [ ] Test the line follower (`tools/board/try_line_follower.py`, not tested yet): needs white paper and black electrical tape (or a thick black marker line about 2 cm wide); hold the sensor about 1 cm above it
+- [ ] Check sonar accuracy with a ruler (book at 20 cm should read about 200 mm)
+- [ ] Check the battery voltage reading against a multimeter (battery mode)
 
 ## 3. Drivers, one ROS node each
 - [ ] Motors with mecanum math, listening on cmd_vel
